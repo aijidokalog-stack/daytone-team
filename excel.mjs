@@ -40,6 +40,7 @@ async function readSheets(file){
   const struck=all(all(styles,"cellXfs")[0],"xf").map(x=>fonts[Number(x.getAttribute("fontId"))]||false);
   const epoch=/^(1|true)$/.test(all(book,"workbookPr")[0]?.getAttribute("date1904")||"")?Date.UTC(1904,0,1):Date.UTC(1899,11,30);
   const modified=all(await read("docProps/core.xml"),"modified")[0]?.textContent||"";
+  if(all(book,"sheet")[0]?.getAttribute("name")==="完了分")throw Error("これは、DAYTONEから書き出した完了分のファイルです。元の現業ToDoリストを選んでください。");
   const sheets=[];
   for(const sheet of all(book,"sheet")){
     const id=[...sheet.attributes].find(a=>a.localName==="id"&&a.name!=="sheetId")?.value, target=targets.get(id)||"";

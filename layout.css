@@ -1,0 +1,145 @@
+/* チーム版の配置。タイマーは円の大きさにし、空いた場所にタスクとみんなの動きを置く。 */
+.desk{--gap:10px;--pad:14px;gap:var(--gap);margin:0}
+.desk>.tile{display:flex;flex-direction:column;align-items:stretch;gap:0;min-width:0;min-height:0;margin:0;padding:var(--pad);border:1px solid var(--edge);border-radius:13px;background:var(--tile);box-shadow:inset 0 1px #ffffff08;color:var(--ink)}
+.desk h2{flex:none;margin:0;font-size:.85rem;font-weight:530;letter-spacing:.025em;color:inherit}
+.desk .tile>.row{flex:none;margin:0 0 4px}.desk .row small{color:var(--muted);font-size:.76rem}
+.desk .row small .late{color:var(--late)}
+.desk .tasks-card h2{display:flex;align-items:center;gap:7px}
+.event-info:has(.next-row) .week-dates{display:none}
+.dial{grid-area:dial}.event-info{grid-area:next}.tasks-card{grid-area:tasks}.timeline{grid-area:board}.breakdown{grid-area:load}.trend-card{grid-area:trend}
+
+html:not([data-privacy="on"]) .desk .dial{grid-area:dial}
+html .desk .dial{display:flex;flex-direction:column;height:auto;min-height:0;max-height:none;padding:12px 14px}
+.desk .dial-head{position:static;flex:none}
+.desk .focus-settings-prefix{display:none}
+.dial-face{position:relative;flex:1 1 0;min-height:170px;container-type:size}
+.desk .dial-face #orbit{inset:0;width:100%;height:100%}
+.desk .dial-face :is(.dial-copy,.focus-copy){inset:0}
+.desk .dial-face :is(#dialValue,#focusDigits){font-size:clamp(1.8rem,18cqmin,4.4rem)}
+.desk .dial-face :is(#dialLabel,#focusLabel){font-size:clamp(.66rem,5cqmin,.88rem)}
+.desk .day-ruler{position:relative;flex:none;left:0;right:0;bottom:0;margin:2px 2px 0}
+.desk .recap{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;align-items:center;flex:none;margin:10px -4px -2px;padding:8px 11px;border:1px solid #d8e5ed24;border-radius:10px;background:#10171ba6;color:#f3f6f6}
+.desk .recap>div{display:flex;align-items:baseline;gap:8px}.desk .recap small{font-size:.7rem;color:#c5cfd3}
+.desk .recap .smallbtn{margin:0;min-height:30px;padding:3px 11px;font-size:.72rem;border-color:#cedde642;background:#151d21ad;color:#edf2f5}
+.desk .recap .smallbtn{grid-column:2;grid-row:1}
+.desk .recap dl{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:auto;margin:0}
+.desk .recap dt{color:#c5cfd3}.desk .recap dd{font-size:1.15rem;line-height:1.3}
+.desk .dial-face #quickFocus{min-height:28px;margin-top:clamp(2px,2.5cqmin,7px);padding:3px clamp(8px,5cqmin,13px);font-size:clamp(.64rem,5cqmin,.76rem);border-radius:20px}
+.desk .recap #exportStatus{grid-column:1/-1;margin:0;color:#c5cfd3}
+[data-privacy="on"] .desk .recap{display:none}
+
+/* 次の期限（3つ） */
+.desk #event{width:100%}
+.next-row{display:flex;align-items:baseline;gap:11px;width:100%;padding:5px 0;border:0;border-radius:0;border-bottom:1px solid var(--line);background:transparent;color:inherit;font:inherit;text-align:start;cursor:pointer}
+.next-row:last-child{border-bottom:0;padding-bottom:0}
+.next-row time{flex:none;min-width:2.6em;font:300 1.35rem/1.25 -apple-system,BlinkMacSystemFont,sans-serif;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.next-title{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.95rem}
+.next-row small{flex:none;font-size:.78rem;color:var(--muted)}.next-row small.late{color:var(--late)}
+.desk .event-info .event-title,.desk .event-info .meta{overflow-wrap:anywhere}
+
+/* 自分のタスクと、みんなの動き。どちらも枠の中で上下に動かせる。 */
+.desk :is(#tasks,#timeline){flex:1 1 0;min-height:0;overflow:hidden auto;overscroll-behavior:auto;-webkit-overflow-scrolling:touch;scrollbar-width:thin;scrollbar-color:#8c989b66 transparent}
+.desk :is(#tasks,#timeline)[data-more]{-webkit-mask-image:linear-gradient(#000 calc(100% - 30px),#0003);mask-image:linear-gradient(#000 calc(100% - 30px),#0003)}
+.desk #tasks .item{min-height:42px;padding-block:3px}
+.desk #tasks .item>button:not(.taskname),.desk #tasks .item>small{flex:none}
+.desk #tasks .taskname{flex:1;min-width:0;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;line-height:1.4}
+.desk #tasks .item small{font-size:.78rem;white-space:nowrap}.desk .task-focus{white-space:nowrap}
+.desk #boardTabs{flex:none;gap:18px;margin-bottom:6px}.desk #boardTabs button{font-size:.9rem;min-height:30px}
+.desk #timeline{display:block;max-height:none;margin:0;padding:0;border:0}
+.desk #timeline .moment{display:flex;align-items:baseline;gap:10px;width:100%;min-height:42px;padding:9px 4px;border-radius:0;border-bottom:1px solid var(--line);font-size:.95rem;line-height:1.4;text-align:start}
+.desk #timeline .moment:last-child{border-bottom:0}
+.desk #timeline .moment time{font-size:.86rem;color:var(--muted)}
+.desk .board-row .who{flex:none;width:3.7em;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.desk .moment .moment-title{flex:1;min-width:0;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;white-space:normal;overflow-wrap:anywhere}
+.desk .board-row small{font-size:.8rem}
+
+/* 抱え込み具合と推移 */
+.desk #allocation{flex:1;min-height:0;overflow:auto;display:grid;align-items:safe center}
+.desk .breakdown .alloc{display:flex;flex-wrap:nowrap;align-items:center;justify-content:flex-start;gap:16px;min-height:0}
+.desk .breakdown .donut{width:74px;flex:none}
+.desk #allocation .legend,.desk #allocation .legend.two{display:grid;grid-template-columns:minmax(0,1fr);gap:0 14px;max-width:none;flex:1}
+.desk .breakdown .legendrow{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:7px;align-items:center;width:100%;min-height:20px;margin:0;padding:0;font-size:.8rem;line-height:1.4}
+.desk .legendrow span:last-child{white-space:nowrap}
+.desk .trend-data{flex:none;margin:0;font-size:.8rem;color:var(--muted)}
+.desk #trend{flex:1;min-height:0;display:grid}
+.desk .graphsvg{width:100%;height:100%;min-height:70px;margin:0}
+.desk .graphsvg :is(polyline,circle){stroke:#b1dfee}
+[data-theme="glass"] .desk .graphsvg :is(polyline,circle){stroke:#467385}
+[data-theme="glass"] .desk :is(.next-row,.moment){border-color:#26322c35}
+[data-theme="glass"] .desk .tile{color:var(--ink)}
+[data-theme="glass"] .desk .dial .smallbtn{border-color:#cedde642;background:#151d21ad;color:#edf2f5}
+[data-hide-graph="yes"] .desk .trend-card{display:none}
+
+/* iPad横・PC：1画面に収める */
+@media(min-width:950px) and (min-height:540px){
+ html:not([data-privacy="on"]) main{grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto auto minmax(0,1fr);grid-template-areas:"head head" "status status" "focus focus" "desk desk"}
+ html:not([data-privacy="on"]) .desk{grid-area:desk;display:grid;gap:var(--gap);grid-template-columns:minmax(270px,.82fr) minmax(0,1.12fr) minmax(0,1.3fr);grid-template-rows:auto minmax(0,1fr) clamp(178px,23vh,250px);grid-template-areas:"dial next board" "dial tasks board" "load trend board"}
+ html[data-hide-graph="yes"]:not([data-privacy="on"]) .desk{grid-template-areas:"dial next board" "dial tasks board" "load tasks board"}
+ .dial-face{min-height:0}
+}
+@media(min-width:950px) and (min-height:540px) and (max-height:700px){
+ .desk{--pad:10px}html .desk .dial{padding:9px 12px}.desk .recap{margin-top:5px;padding-block:4px;gap:2px 10px}.next-row{padding:2px 0}.next-row time{font-size:1.15rem}
+}
+/* iPad縦など */
+@media(min-width:640px) and (max-width:949px) and (min-height:540px){
+ html:not([data-privacy="on"]) main{height:auto;min-height:calc(100dvh - var(--desk-top) - var(--desk-bottom));grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto minmax(0,1fr);grid-template-areas:"head" "status" "focus" "desk"}
+ html:not([data-privacy="on"]) .desk{grid-area:desk;display:grid;gap:var(--gap);grid-template-columns:minmax(270px,.8fr) minmax(0,1fr);grid-template-rows:auto minmax(220px,1fr) minmax(300px,1.35fr) 182px;grid-template-areas:"dial next" "dial tasks" "board board" "load trend"}
+ html[data-hide-graph="yes"]:not([data-privacy="on"]) .desk{grid-template-areas:"dial next" "dial tasks" "board board" "load load"}
+ }
+@media(min-width:640px) and (max-width:949px) and (min-height:900px){
+ html:not([data-privacy="on"]) main{height:calc(100dvh - var(--desk-top) - var(--desk-bottom))}
+}
+/* iPhone縦 */
+@media(max-width:639px){
+ html:not([data-privacy="on"]) .desk{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:none;grid-template-areas:"dial" "next" "tasks" "board" "load" "trend"}
+ html:not([data-privacy="on"]) .desk .dial{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:4px 14px}
+ .desk .dial-head,.desk .day-ruler{grid-column:1/-1}.dial-face{min-height:0;aspect-ratio:1;width:100%;max-width:230px;justify-self:center}
+ .desk .day-ruler{order:3}.desk .music-card{order:4;grid-column:1/-1}
+ .desk .recap{align-self:center;grid-template-columns:minmax(0,1fr);margin:0;padding:9px 11px}
+ .desk .recap>div{display:block}.desk .recap small{display:block}
+ .desk .recap dl{grid-template-columns:minmax(0,1fr);gap:3px;order:0}.desk .recap dl div{display:flex;justify-content:space-between;align-items:baseline;gap:6px}
+ .desk .recap .smallbtn{grid-area:auto;min-height:36px;order:4}
+ .next-row{min-height:44px;align-items:center}
+ .desk #tasks{flex:none;max-height:19.5rem}.desk #timeline{flex:none;max-height:27rem}
+ .desk #tasks .item{min-height:48px}.desk #tasks :is(.tick,.task-focus){min-height:40px}
+ .desk #timeline .moment{min-height:46px;gap:8px}.desk #boardTabs button{min-height:38px}
+ .desk .breakdown .legendrow{min-height:32px}
+ .desk .graphsvg{height:130px}
+}
+/* iPhone横 */
+@media(orientation:landscape) and (max-height:539px) and (max-width:1024px){
+ html:not([data-privacy="on"]) .desk{--pad:10px;display:grid;gap:8px;grid-template-columns:minmax(210px,.8fr) minmax(0,1.2fr) minmax(0,1fr);grid-template-rows:306px auto auto;grid-template-areas:"dial tasks next" "board board load" "board board trend"}
+ html[data-hide-graph="yes"]:not([data-privacy="on"]) .desk{grid-template-areas:"dial tasks next" "board board load" "board board load"}
+ html .desk .dial{min-height:0;padding:8px 11px}.dial-face{min-height:0}
+ .desk .recap{margin-top:4px;padding-block:3px;gap:0 8px}.desk .recap .smallbtn{min-height:26px}
+ html:not([data-privacy="on"]) .desk .event-info{grid-area:next;display:flex;align-items:stretch}
+ .desk .day-ruler,.desk #recapDate{display:none}.desk .recap{padding-inline:9px}.desk .recap dt{font-size:.64rem;white-space:nowrap}.desk .recap dd{font-size:1rem}
+ .desk .next-row{min-height:44px;flex-wrap:wrap;gap:0 9px}.desk .next-title{flex-basis:55%}
+ .desk .timeline{min-height:300px}.desk .trend-card{min-height:150px}
+}
+@media(orientation:landscape) and (max-height:539px) and (max-width:720px){
+ html:not([data-privacy="on"]) .desk{grid-template-columns:minmax(200px,.8fr) minmax(0,1.2fr);grid-template-rows:300px auto 300px auto;grid-template-areas:"dial tasks" "next next" "board board" "load trend"}
+ html[data-hide-graph="yes"]:not([data-privacy="on"]) .desk{grid-template-areas:"dial tasks" "next next" "board board" "load load"}
+}
+[data-theme="glass"] .music-card .music-title h2{color:#e6eae2!important}
+.excel-part h3,#exportBox h3{margin:0 0 6px;font-size:.95rem}.export-list{margin-top:12px}
+.desk .breakdown .row{display:flex;flex-wrap:nowrap;align-items:baseline;gap:8px}.desk .breakdown h2,.desk .breakdown .row small{white-space:nowrap}
+
+/* 同じ日付が続くときは、最初の1つだけ見せる。 */
+.desk .board-row time.same{visibility:hidden}
+/* タスク追加は、右上の「更新」の横。 */
+#add{order:3;flex:none;padding:2px 11px;font-size:.75rem;white-space:nowrap}
+#add>span:first-child{margin-right:3px}
+[data-privacy="on"] #add{display:none}
+/* YouTubeは集中デスクの中に小さく置く。 */
+.desk .dial .music-card{flex:none;width:auto;min-width:0;margin:8px -4px -2px;padding:0;border:1px solid #d8e5ed24;border-radius:10px;background:#10171ba6;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;color:#f3f6f6}
+.desk .dial .record-bar{--vinyl:32px;height:42px;gap:9px;padding:4px 5px 4px 6px}
+.desk .record-bar .music-title h2{margin:0;font-size:.78rem;line-height:1.3;white-space:nowrap;color:#f3f6f6}
+.desk .record-bar #musicCaption{font-size:.68rem;line-height:1.3;color:#c5cfd3}
+.desk .record-bar .levels{display:none}.desk .music-card.is-playing .levels{display:flex}
+.desk .record-bar :is(#musicToggle,#recordTransport){min-height:32px;padding:3px 12px;font-size:.74rem}
+.desk #recordTransport{min-width:0;padding-inline:4px;color:#d6edf2}
+#deskPlayer{width:min(300px,calc(100% - 20px));bottom:max(10px,env(safe-area-inset-bottom))}
+@media(max-width:639px){#add{min-height:32px}}
+/* 幅が狭い画面では、ログイン中は「サンプルを見る」を隠して1行に収める。 */
+@media(max-width:760px){.statusbar:has(#teamBar:not([hidden])) #sampleMode{display:none}}

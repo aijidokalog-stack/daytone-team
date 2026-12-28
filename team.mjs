@@ -123,4 +123,11 @@ export const saveMember=(id,name,mail,admin)=>api("/rest/v1/rpc/desk_save_member
 export const removeMember=id=>api("/rest/v1/rpc/desk_remove_member",{method:"POST",body:{p_member:id}});
 export const setSharing=value=>api("/rest/v1/rpc/desk_set_sharing",{method:"POST",body:{p_others_can_edit:value}});
 export const formerNames=async()=>(await api("/rest/v1/desk_members?select=name,excel_name&active=is.false")).flatMap(m=>[m.name,m.excel_name]).filter(Boolean);
+// DAYTONEでは完了、前回取り込んだExcelでは未完了のもの。Excelに書き写されると、次の取り込みで自動的に外れる。
+export async function doneNotInExcel(){
+  const pick="/rest/v1/desk_tasks?select=member_id,title,detail,notes,progress,due,completed_at,from_excel&excel_done=is.";
+  const [mine,written]=await Promise.all([api(pick+"false&completed_at=not.is.null&order=completed_at.asc&limit=1000"),api(pick+"true&from_excel=is.true&order=completed_at.desc.nullslast&limit=1000")]);
+  const same=t=>t.member_id+"\n"+t.title.normalize("NFKC").toLowerCase().replace(/\s+/g,""),known=new Set(written.map(same));
+  return mine.filter(t=>t.from_excel||!known.has(same(t)));
+}
 export const importExcel=(todo,people,apply,remove)=>api("/rest/v1/rpc/desk_import_excel",{method:"POST",body:{p_rows:todo.rows,p_people:people,p_modified:todo.modified,p_apply:apply,p_remove:remove}});

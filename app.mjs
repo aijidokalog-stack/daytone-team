@@ -1,6 +1,6 @@
 import {DAY,day,clock,midnight,mins,estimate,nextEvent,dueTasks,suggestion,groups,scheduleAllocation,weekly} from "./model.mjs";
 import {demoData,saveDemoTasks} from "./demo.mjs";
-import * as T from "./team.mjs";import {readTodo,nameKey} from "./excel.mjs";import {memoPanel,recording,release} from "./memos.mjs";
+import * as T from "./team.mjs";import {readTodo,nameKey} from "./excel.mjs";import {todoBook,itemOf} from "./export.mjs";
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const safeLink=(url,label)=>{try{let u=new URL(url);if(u.protocol!=="https:")return "";return '<a href="'+esc(u.href)+'" target="_blank" rel="noopener noreferrer">'+esc(label)+'</a>'}catch{return ""}};
@@ -27,8 +27,8 @@ function dueText(t,now=Date.now()){
 function changeMode(m){version++;mode=m;busy=false;failure="";localStorage.setItem("team-desk-show-demo",m==="demo"?"on":"off");data=m==="demo"?demoData():teamData();render()}
 const stateMsg=s=>{$("feedback").textContent=s};const modalMsg=s=>{$("modalStatus").textContent=s};
 function openModal(name,html){modal=name;$("dialogTitle").textContent=name;$("body").innerHTML=html;modalMsg("");if(!$("dialog").open)$("dialog").showModal()}
-function closeModal(){if(recording()){modalMsg("録音を停止して保存してください。");return}if(writing){return}$("dialog").close()}
-$("close").onclick=closeModal;$("dialog").oncancel=e=>{if(recording()||writing){e.preventDefault();if(recording())modalMsg("録音を停止して保存してください。")}};$("dialog").onclose=()=>{modal="";release()};
+function closeModal(){if(writing)return;$("dialog").close()}
+$("close").onclick=closeModal;$("dialog").oncancel=e=>{if(writing)e.preventDefault()};$("dialog").onclose=()=>{modal=""};
 function travelKey(e){return "team-desk-travel-"+mode+"-"+e.id}
 function travel(e){const v=localStorage.getItem(travelKey(e));return v==="off"?null:v!==null?Number(v):null}
 function eventRow(e,now){const different=day(e.start)!==day(now);return (different?day(e.start).slice(5).replace("-","/")+" ":"")+(e.allDay?"終日":clock(e.start))}
@@ -70,6 +70,9 @@ function renderWeek(now) {
   }));
   container.dataset.today=today;
 }
+// 続きがある一覧は、下の端を薄くして知らせる。
+function markMore(){for(const id of ["tasks","timeline"]){const box=$(id);box.toggleAttribute("data-more",box.scrollHeight-box.scrollTop-box.clientHeight>6)}}
+for(const id of ["tasks","timeline"]){$(id).addEventListener("scroll",markMore,{passive:true});new ResizeObserver(markMore).observe($(id))}
 $("addFirstTask").onclick=()=>addTask();
 function render(){const now=Date.now();$("clock").textContent=clock(now);$("date").textContent=new Date(now).toLocaleDateString("ja-JP",{month:"long",day:"numeric",weekday:"short",timeZone:"Asia/Tokyo"});$("sampleMode").textContent=mode==="demo"?"チームのデスクへ":"サンプルを見る";$("sampleMode").disabled=writing||busy;const ready=mode==="team"&&T.signedIn();
  $("source").textContent=mode==="demo"?"サンプル案件":!ready?"チーム · 要ログイン":busy&&!T.team.loadedAt?"チーム · 読み込み中":failure?"チーム · 未更新":T.team.loadedAt?"チーム · "+clock(T.team.loadedAt):"チーム";
@@ -85,12 +88,12 @@ function render(){const now=Date.now();$("clock").textContent=clock(now);$("date
  document.dispatchEvent(new Event("deskschedule"));
  renderWeek(now);
  $("weekDates").hidden=Boolean(e);
- $("addFirstTask").hidden=dueTasks(data.tasks,now).length>0 || (mode==="team"&&(!T.team.loadedAt||!T.me()));
+ $("addFirstTask").hidden=(mode==="team"?openTasks(data.tasks):dueTasks(data.tasks,now)).length>0 || (mode==="team"&&(!T.team.loadedAt||!T.me()));
  updateDial(e,depart,now);
  $("event").innerHTML=e?'<div class="event-name"><time>'+eventRow(e,now)+'</time><span class="event-title">'+esc(e.title)+'</span></div><div class="meta">'+esc(e.location||"場所の指定なし")+'</div><div class="event-foot"><span class="accent">'+(e.start<=now?"進行中":depart!==null?clock(depart)+" 出発"+(depart<=now?" · 出発時刻を過ぎました":""):"開始 "+clock(e.start))+'</span>'+safeLink(e.meet,"会議に参加")+(e.start>now?'<button class="smallbtn" data-travel="'+data.events.indexOf(e)+'">移動設定</button>':"")+'</div>'+(tip?'<div class="tip">今できること · '+esc(tip.title)+"（"+estimate(tip)+"分）</div>":""):'<p class="empty">'+"今日・明日の時間指定の予定はありません。"+"</p>";
- $("tasks").innerHTML=taskRows(dueTasks(data.tasks,now).slice(0,3));graph(now);allocation(now);
+ $("tasks").innerHTML=mode==="team"?taskRows(openTasks(data.tasks),true):taskRows(dueTasks(data.tasks,now));graph(now);allocation(now);
  const current=data.events.filter(x=>x.start<midnight(now)+DAY&&x.end>midnight(now));$("timeline").innerHTML=current.length?current.map(x=>'<button class="moment" data-event="'+data.events.indexOf(x)+'" aria-current="'+(x===e)+'"><time>'+eventRow(x,now)+'</time><span class="moment-title">'+esc(x.title)+"</span></button>").join(""):'<span class="meta">予定がありません</span>';
- renderTeamPanels(now);
+ renderTeamPanels(now);markMore();
  if(modal==="タスク一覧")showTasks()
 }
 function showTasks(){const now=Date.now(),who=mode==="team"&&viewing!==T.mine()?nameOf(viewing)+"さんのタスク":"",due=dueTasks(data.tasks,now),later=data.tasks.filter(t=>!t.completed&&t.due>day(now)),done=data.tasks.filter(t=>t.completed&&day(t.completed)===day(now));openModal("タスク一覧",[["今日・期限超過・期限なし",due],["今後",later],["本日完了",done]].map(([s,l])=>'<p class="task-group">'+s+" · "+l.length+'</p>'+taskRows(l,true)).join(""));if(who)$("dialogTitle").textContent=who}
@@ -102,7 +105,7 @@ function renderTeam(ready,now){
   const waiting=!last||Date.parse(last.imported_at)<monday;
   $("importExcel").classList.toggle("waiting",waiting);
   $("importExcel").textContent=waiting?"今週のExcel":"Excel "+shortDate(day(Date.parse(last.imported_at)));
-  $("importExcel").setAttribute("aria-label",waiting?"今週のExcelを取り込む":"Excelを取り込む。前回は "+shortDate(day(Date.parse(last.imported_at))));
+  $("importExcel").setAttribute("aria-label",waiting?"今週のExcelを取り込む・書き出す":"Excelを取り込む・書き出す。前回は "+shortDate(day(Date.parse(last.imported_at))));
   if(bar.hidden)return;
   const markup=T.team.members.map(m=>{
     const open=openTasks(T.team.tasks.filter(t=>t.list===m.id)).length;
@@ -114,14 +117,14 @@ function renderTeam(ready,now){
   if(focused)bar.querySelector('[data-member="'+CSS.escape(focused)+'"]')?.focus({preventScroll:true});
 }
 function showMember(id){
-  viewing=id;data=teamData();stateMsg("");render();
+  viewing=id;data=teamData();stateMsg("");$("tasks").scrollTop=0;render();
   const bar=$("teamBar"),chip=bar.querySelector('[aria-pressed="true"]');
   if(chip)bar.scrollLeft=chip.offsetLeft-bar.offsetLeft-(bar.clientWidth-chip.offsetWidth)/2;
 }
 // 見本の「今日の予定」と同じ形（時刻の場所に期限、取引先の場所に担当者）。
-function boardRow(t,who){
+function boardRow(t,who,same){
   const late=lateDays(t);
-  return '<button type="button" class="moment board-row" data-open="'+esc(t.id)+'"'+(t.started?' aria-current="true"':"")+'><time>'+(t.due?t.due.slice(5).replace("-","/"):"--/--")+'</time><span class="moment-title">'+esc(who+"｜"+t.title)+'</span>'+(t.started?"<small>進行中</small>":"")+(late?'<small class="late">超過'+late+"日</small>":"")+'</button>';
+  return '<button type="button" class="moment board-row" data-open="'+esc(t.id)+'"'+(t.started?' aria-current="true"':"")+'><time'+(same?' class="same"':"")+'>'+(t.due?t.due.slice(5).replace("-","/"):"--/--")+'</time><b class="who">'+esc(who)+'</b><span class="moment-title">'+esc(t.title)+'</span>'+(t.started?"<small>進行中</small>":"")+(late?'<small class="late">超過'+late+"日</small>":"")+'</button>';
 }
 // 予定を持たないチーム版では、同じ枠に期限・抱え込み具合・みんなの動きを出す。
 function renderTeamPanels(now){
@@ -130,28 +133,32 @@ function renderTeamPanels(now){
   $("allocationHead").textContent=inTeam?"みんなの抱え込み具合":"今日の時間配分";
   $("allocationNote").textContent=inTeam?"未完了の件数":"予定ベース";
   $("timelineHead").hidden=inTeam;$("boardTabs").hidden=!inTeam;
-  $("tasksHead").textContent=inTeam&&ready&&viewing!==T.mine()?nameOf(viewing)+"さんのタスク":"今日のタスク";
+  $("tasksHead").textContent=inTeam&&ready&&viewing!==T.mine()?nameOf(viewing)+"さんのタスク":inTeam?"自分のタスク":"今日のタスク";
   $("allocation").classList.toggle("team-load",Boolean(ready));$("timeline").classList.toggle("team-board",Boolean(ready));
   $("boardTabs").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.board===board)));
+  $("eventNote").textContent="";
   if(!inTeam)return;
   if(!ready){
     const wait='<p class="empty">ログイン後に表示します。</p>';
     $("trendMetric").textContent="";for(const id of ["event","trend","allocation","timeline"])$(id).innerHTML=wait;
     return;
   }
-  const next=openTasks(data.tasks).find(t=>t.due);
-  $("event").innerHTML=next?'<div class="event-name"><time>'+(next.due===day(now)?"今日":shortDate(next.due))+'</time><button type="button" class="event-title taskopen" data-open="'+esc(next.id)+'">'+esc(next.title)+'</button></div><div class="meta">'+esc((next.progress||next.detail||"").replace(/\s+/g," "))+'</div><div class="event-foot"><b'+(lateDays(next,now)?' class="late"':"")+'>'+dueText(next,now)+'</b>'+doing(next)+'</div>':'<p class="empty">期限のある未完了タスクはありません。</p>';
+  // 今日以降で期限が近い順に3つ。足りないときは、超過したものを近い順に足す。
+  const dated=openTasks(data.tasks).filter(t=>t.due),passed=dated.filter(t=>lateDays(t,now)),near=dated.filter(t=>!lateDays(t,now)).slice(0,3);
+  const next=[...(near.length<3?passed.slice(near.length-3):[]),...near];
+  $("eventNote").innerHTML=passed.length?'<span class="late">超過'+passed.length+"件</span>":"";
+  $("event").innerHTML=next.length?next.map(t=>'<button type="button" class="next-row" data-open="'+esc(t.id)+'"><time>'+(t.due===day(now)?"今日":shortDate(t.due))+'</time><span class="next-title">'+esc(t.title)+'</span><small'+(lateDays(t,now)?' class="late"':"")+'>'+(lateDays(t,now)?"超過"+lateDays(t,now)+"日":dueText(t,now))+'</small></button>').join(""):'<p class="empty">期限のある未完了タスクはありません。</p>';
   // 見本の「今日の時間配分」と同じ円グラフ。色は灰色の濃淡だけにし、見ている人だけ水色にする。
   const loads=T.team.members.map(m=>{const list=openTasks(T.team.tasks.filter(t=>t.list===m.id));return {m,n:list.length,late:list.filter(t=>lateDays(t,now)).length}});
   const total=loads.reduce((sum,x)=>sum+x.n,0),overdue=loads.reduce((sum,x)=>sum+x.late,0),others=loads.filter(x=>x.m.id!==viewing);
   const color=x=>x.m.id===viewing?"var(--ice)":"hsl(150 4% "+Math.round(90-others.indexOf(x)*58/Math.max(1,others.length-1))+"%)";
   let at=0;const gap=loads.filter(x=>x.n).length>1?.5:0;
   const parts=loads.filter(x=>x.n).map(x=>{const from=at,to=at+=x.n/total*100;return color(x)+" "+from+"% "+(to-gap)+"%,transparent "+(to-gap)+"% "+to+"%"});
-  $("allocationNote").innerHTML="未完了"+(overdue?' · <span class="late">超過'+overdue+"件</span>":"");
+  $("allocationNote").innerHTML=(overdue?'<span class="late">超過'+overdue+"件</span>":"未完了");
   $("allocation").innerHTML='<div class="alloc"><div class="donut" role="img" aria-label="未完了 合計'+total+'件" style="background:'+(total?"conic-gradient("+parts.join(",")+")":"#565c59")+'"><span>'+total+'件</span></div><div class="legend'+(loads.length>4?" two":"")+'">'+loads.map(x=>'<button type="button" class="legendrow load" data-member="'+esc(x.m.id)+'" aria-label="'+esc(x.m.name+" 未完了 "+x.n+"件"+(x.late?" うち期限超過 "+x.late+"件":""))+'"><span class="dot" style="background:'+color(x)+'"></span><b>'+esc(x.m.name)+'</b><span>'+x.n+'件</span></button>').join("")+'</div></div>';
   const asked=board==="asked",list=openTasks(T.team.tasks.filter(t=>!asked||t.by===T.mine()&&t.list!==T.mine()));
   if(!asked)list.sort((a,b)=>Boolean(b.started)-Boolean(a.started));
-  $("timeline").innerHTML=list.length?list.map(t=>boardRow(t,nameOf(t.list))).join(""):'<p class="empty">'+(asked?"ほかの人に頼んだ、未完了のタスクはありません。":"未完了のタスクはありません。")+"</p>";
+  $("timeline").innerHTML=list.length?list.map((t,i)=>boardRow(t,nameOf(t.list),i>0&&list[i-1].due===t.due)).join(""):'<p class="empty">'+(asked?"ほかの人に頼んだ、未完了のタスクはありません。":"未完了のタスクはありません。")+"</p>";
 }
 function openTask(id){
   const t=T.team.tasks.find(x=>x.id===id);if(!t||writing)return;
@@ -258,10 +265,29 @@ function teamSettings(edit=""){
   });
 }
 const nameList=(list,limit=60)=>'<ul class="import-list">'+list.slice(0,limit).map(x=>"<li>"+esc(x.person?x.person+"："+x.title:x)+"</li>").join("")+(list.length>limit?"<li>ほか "+(list.length-limit)+"件</li>":"")+"</ul>";
+// ここで完了にして、まだExcelに書かれていない分だけを、現業ToDoリストと同じ形で書き出す。
+async function exportForm(){
+  const box=$("exportBox");let list;
+  try{list=await T.doneNotInExcel()}catch(error){if(box.isConnected)box.innerHTML='<h3>完了した分を書き出す</h3><p class="empty">'+esc(error.message)+"</p>";return}
+  if(!box.isConnected)return;
+  const groups=T.team.members.map(m=>({name:m.excel_name||m.name,tasks:list.filter(t=>t.member_id===m.id).map(t=>({...t,doneOn:day(Date.parse(t.completed_at))}))})).filter(g=>g.tasks.length),count=groups.reduce((n,g)=>n+g.tasks.length,0);
+  box.innerHTML='<h3>完了した分を書き出す</h3>'+(count
+    ?'<p class="note">DAYTONEで完了にして、まだExcelに完了日が入っていないタスクです。現業ToDoリストと同じ列で書き出します。</p><button type="button" class="primaryaction" id="exportApply">'+count+'件を書き出す</button><details class="import-fold export-list"><summary>書き出す内容</summary><ul class="import-list">'+groups.flatMap(g=>g.tasks.map(t=>"<li>"+esc(g.name+"｜"+itemOf(t))+"　完了 "+shortDate(t.doneOn)+"</li>")).join("")+'</ul></details><p class="note">元のExcelに完了日を書き写して取り込み直すと、ここから消えます。</p>'
+    :'<p class="note">書き出すものはありません。DAYTONEで完了にしたタスクは、すべてExcelにも入っています。</p>');
+  if(count)$("exportApply").onclick=async()=>{
+    const name="現業ToDoリスト_完了分_"+day().replaceAll("-","")+".xlsx",file=new File([todoBook(groups)],name,{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"});
+    // iPhone・iPadは共有の画面から「ファイルに保存」やメールへ。PCはそのまま保存する。
+    if(matchMedia("(pointer:coarse)").matches&&navigator.canShare?.({files:[file]})){
+      try{await navigator.share({files:[file]});modalMsg("書き出しました。");return}catch(error){if(error.name==="AbortError")return}
+    }
+    const url=URL.createObjectURL(file),link=document.createElement("a");link.href=url;link.download=name;document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);modalMsg("「"+name+"」を保存しました。");
+  };
+}
 function importForm(){
   if(writing||mode!=="team"||!T.me())return;
   const last=T.team.lastImport;
-  openModal("Excel取り込み",'<p class="note">'+(last?"前回："+new Date(last.imported_at).toLocaleString("ja-JP",{month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit",timeZone:"Asia/Tokyo"})+" "+esc(last.member_name)+"さん":"まだ取り込んでいません。")+'</p><label class="field">現業ToDoリスト（.xlsx）を選ぶ<input type="file" id="excelFile" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"></label><p class="note">選んだだけでは変わりません。次の画面で内容を確かめてから取り込みます。</p><div id="importPreview" aria-live="polite"></div>');
+  openModal("Excel",'<section class="excel-part"><h3>取り込む</h3><p class="note">'+(last?"前回："+new Date(last.imported_at).toLocaleString("ja-JP",{month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit",timeZone:"Asia/Tokyo"})+" "+esc(last.member_name)+"さん":"まだ取り込んでいません。")+'</p><label class="field">現業ToDoリスト（.xlsx）を選ぶ<input type="file" id="excelFile" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"></label><p class="note">選んだだけでは変わりません。次の画面で内容を確かめてから取り込みます。</p><div id="importPreview" aria-live="polite"></div></section><section class="team-section" id="exportBox"><h3>完了した分を書き出す</h3><p class="empty">確認中…</p></section>');
+  exportForm();
   $("excelFile").onchange=async e=>{
     const file=e.target.files[0],box=$("importPreview");if(!file)return;
     box.innerHTML='<p class="empty">読み取り中…</p>';modalMsg("");
@@ -315,8 +341,8 @@ $("sampleMode").onclick=()=>{
   changeMode(mode==="demo"?"team":"demo");if(mode==="team")sync();
 };
 $("teamBar").onclick=e=>{const button=e.target.closest("[data-member]");if(button)showMember(button.dataset.member)};
-$("boardTabs").onclick=e=>{const button=e.target.closest("[data-board]");if(button){board=button.dataset.board;render()}};
-$("connect").onclick=settings;$("importExcel").onclick=importForm;$("sync").onclick=()=>sync();$("allTasks").onclick=showTasks;$("add").onclick=addTask;$("docs").onclick=()=>docs();$("voice").onclick=()=>{openModal("ボイスメモ","");memoPanel($("body"),$("modalStatus")).catch(()=>modalMsg("この端末の録音データを読み込めませんでした。"))};
+$("boardTabs").onclick=e=>{const button=e.target.closest("[data-board]");if(button){board=button.dataset.board;$("timeline").scrollTop=0;render()}};
+$("connect").onclick=settings;$("importExcel").onclick=importForm;$("sync").onclick=()=>sync();$("allTasks").onclick=showTasks;$("add").onclick=addTask;
 function tick(){if(day()!==displayDay){displayDay=day();if(mode==="demo")data=demoData();else sync()}render()}
 render();if(T.configured&&!T.signedIn()&&T.readInvite(location.hash))joinForm();else sync();setInterval(()=>{if(!document.hidden)tick()},30000);setInterval(()=>{if(!document.hidden&&!writing)sync(true)},30000);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden){tick();sync(true)}});

@@ -18,7 +18,6 @@ function updateAppearance() {
   document.querySelectorAll("[data-skin]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.skin === theme)));
   $("clockSize").value = root.dataset.clockSize || "standard";
   $("showGraph").checked = root.dataset.hideGraph !== "yes";
-  $("showProgress").checked = root.dataset.hideProgress !== "yes";
   const filming = root.dataset.privacy === "on";
   $("privacy").textContent = filming ? "撮影モードを終了" : "撮影モード";
   $("privacy").setAttribute("aria-pressed",String(filming));
@@ -35,7 +34,6 @@ document.querySelectorAll("[data-skin]").forEach(button => button.onclick = () =
 });
 $("clockSize").onchange = e => setView("clockSize",e.target.value);
 $("showGraph").onchange = e => setView("hideGraph",e.target.checked ? "" : "yes");
-$("showProgress").onchange = e => setView("hideProgress",e.target.checked ? "" : "yes");
 updateAppearance();
 
 function metrics() {
