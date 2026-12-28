@@ -1,0 +1,74 @@
+/* チーム版だけの部品。見本の配色（黒・灰・白、水色は1か所）と形をそのまま使う。 */
+[hidden]{display:none!important}
+#sync,#teamBar button,.taskopen,.board-row,.load,#boardTabs button{border:0;background:transparent;color:inherit;font:inherit;text-align:start;cursor:pointer}
+.statusbar{flex-wrap:nowrap;gap:9px}
+#sync{order:3;flex:none;padding:4px 6px;font-size:.75rem;color:var(--muted)}
+#importExcel{order:4;flex:none;padding:2px 10px;font-size:.75rem}
+#importExcel.waiting:before{content:"";display:inline-block;width:6px;height:6px;margin-right:6px;border-radius:50%;background:var(--ice);vertical-align:.12em}
+#feedback{order:2;flex:0 1 auto}#feedback:empty{display:none}
+#teamBar{order:1;flex:1 1 0;display:flex;gap:2px;min-width:0;overflow-x:auto;scrollbar-width:none}
+#teamBar::-webkit-scrollbar{display:none}
+#teamBar button{position:relative;flex:none;min-height:28px;padding:3px 9px;font-size:.8rem;color:var(--muted);white-space:nowrap}
+#teamBar small{margin-left:5px;font:.74rem var(--mono);color:inherit;opacity:.8}
+#teamBar button[aria-pressed="true"]{color:var(--ink);font-weight:600}
+#teamBar button[aria-pressed="true"]:after{content:"";position:absolute;left:9px;right:9px;bottom:1px;height:2px;background:var(--ice)}
+[data-privacy="on"] :is(#teamBar,#importExcel){display:none}
+
+.doing{display:inline-block;margin-left:9px;padding:1px 9px;border:1px solid var(--edge,#d5e8ed40);border-radius:20px;font-size:.72rem;font-weight:400;line-height:1.5;white-space:nowrap;vertical-align:.08em}
+.taskopen{min-width:0;padding:4px 0;overflow-wrap:anywhere}
+.side-stack .taskopen.taskname{flex:1}
+/* 期限超過だけに使う、くすんだ赤。 */
+:root{--late:#e58a7d}[data-theme="glass"]{--late:#a23c30}
+main .late,main .item small.late,main .board-row small.late,main .event-foot b.late{color:var(--late)}
+dialog .late{color:#e58a7d}
+#event .meta:empty{display:none}
+.event-info:has(#event .event-foot) .week-dates{display:none}
+
+.day-strip #allocation .legend.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px 14px}
+#allocation .legend{min-width:0;flex:1}
+.day-strip .breakdown .legendrow.load{width:100%;font-size:.8rem;min-height:22px;padding:1px 0;align-items:center}
+.load b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+#boardTabs{display:flex;gap:16px;min-width:0}
+#boardTabs button{padding:0;font-size:.85rem;letter-spacing:.025em;color:var(--muted);opacity:.75;white-space:nowrap}
+#boardTabs button[aria-pressed="true"]{color:var(--ink);opacity:1}
+#timeline .board-row{width:100%;padding:7px;border-radius:5px}
+.board-row .moment-title{flex:1;min-width:0}
+.board-row small{flex:none;color:var(--muted);font-size:.74rem}
+.day-strip .timeline #timeline.team-board{flex:1 1 0;min-height:0;gap:0}
+
+.member-row{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid #ffffff25}
+.member-row span{flex:1;min-width:0;overflow-wrap:anywhere}
+.no-login{margin-left:8px;opacity:.75}
+#body .team-section{margin-top:20px}#body .team-section h3{margin:0 0 6px;font-size:.95rem}
+.task-title{margin:0 0 6px;font-size:1.1rem;overflow-wrap:anywhere}.task-badges:empty{display:none}.task-badges .doing:first-child{margin-left:0}
+.facts{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 16px;margin:14px 0}.facts dt{opacity:.75}.facts dd{margin:0;white-space:pre-line;overflow-wrap:anywhere}
+.task-actions{display:flex;flex-wrap:wrap;gap:9px;align-items:center}
+.task-actions .secondary,.danger{border:1px solid #ffffff45;border-radius:4px;background:transparent;color:inherit;padding:9px 14px}
+.danger{margin-left:auto;opacity:.85}
+.import-counts{grid-template-columns:minmax(0,1fr) auto}.import-counts dd{font-family:var(--mono)}
+.import-warn{margin:0 0 10px;padding:9px 12px;border-left:2px solid #b8ebfa;background:#ffffff12}
+.import-fold{margin:0 0 10px;border-top:1px solid #ffffff25;padding-top:9px}.import-fold summary{cursor:pointer;min-height:30px}
+.import-list{margin:4px 0 0;padding-left:1.2em;font-size:.85rem;line-height:1.6;overflow-wrap:anywhere}
+#importPreview .primaryaction{margin-top:12px}
+
+[data-theme="glass"] #teamBar button[aria-pressed="true"]:after{background:#467385}
+[data-theme="glass"] #importExcel.waiting:before{background:#467385}
+[data-theme="glass"] #allocation{--ice:#5f97a9}
+[data-theme="glass"] #timeline .moment[aria-current=true]{background:#26322c1f}
+@media(max-width:949px){.statusbar{flex-wrap:wrap}#teamBar{order:9;flex:1 0 100%}#sync{margin-left:auto}#feedback{order:8}}
+@media(max-width:639px){#teamBar button{min-height:40px}#sync,#importExcel{min-height:32px}.day-strip .timeline #timeline.team-board{flex:none;max-height:17rem}#boardTabs button{min-height:34px}#timeline .board-row{min-height:40px;align-items:center}.day-strip .breakdown .legendrow.load{min-height:32px}}
+@media(orientation:landscape) and (max-height:539px) and (max-width:1024px){.statusbar{flex-wrap:nowrap}#teamBar{order:1;flex:1 1 0}#sync{margin-left:0}#teamBar button{min-height:32px}.day-strip .timeline #timeline.team-board{flex:none;max-height:9rem}}
+/* 幅の狭い3列では、名前と件数が重ならないよう真ん中を広げる。 */
+@media(min-width:640px) and (max-width:949px){
+ .day-strip #allocation .alloc{flex-wrap:nowrap}
+ .day-strip #allocation .legend.two{gap:1px 9px}
+ .day-strip .breakdown .legendrow.load{font-size:.74rem;gap:4px}
+}
+@media(max-width:639px){.statusbar{gap:4px 7px}.day-strip #allocation .alloc{flex-wrap:nowrap}}
+@media(min-width:640px) and (max-width:760px){.day-strip #allocation .legend.two{grid-template-columns:minmax(0,1fr)}}
+@media(min-width:761px) and (max-width:949px){html:not([data-hide-graph="yes"]) .day-strip:has(.team-load){grid-template-columns:minmax(0,.86fr) minmax(0,1.2fr) minmax(0,1.08fr)}.trend-card .row small{display:none}}
+.join-names{display:grid;grid-template-columns:repeat(auto-fill,minmax(125px,1fr));gap:9px;margin:12px 0}
+.join-names .secondary{min-height:46px;border:1px solid #ffffff45;border-radius:8px;background:transparent;color:inherit}
+.textlink{border:0;background:transparent;color:inherit;opacity:.75;padding:10px 0;font-size:.82rem;text-decoration:underline;text-underline-offset:3px}
+#inviteLink{font:.8rem var(--mono)}#pasteForm .secondary{border:1px solid #ffffff45;border-radius:4px;background:transparent;color:inherit;padding:9px 14px}
