@@ -1,0 +1,36 @@
+/* 追加の外観。data-theme（暗い/明るいの土台）に、data-tone で素材と差し色を重ねる。 */
+[data-tone]:not([data-tone=""]) main{--accent:var(--ice)}
+[data-tone]:not([data-tone=""]) #quickFocus#quickFocus{background:var(--btn);color:var(--btn-ink)}
+[data-tone]:not([data-tone=""]) .ruler-line i{background:var(--ice)}
+[data-tone]:not([data-tone=""]) .desk .graphsvg.graphsvg :is(polyline,circle){stroke:var(--ice)}
+[data-tone]:not([data-tone=""]) .record-label{background:linear-gradient(135deg,var(--ice),var(--disc))}
+[data-tone]:not([data-tone=""]) .week-dates [aria-current]{color:var(--ice)}
+[data-tone="tower"]{--late:#f08c7c}
+[data-tone="tower"] body::before{background:linear-gradient(#0a121ccc,#0a121ce6),url(tower.webp) center/cover;filter:blur(7px)}
+[data-tone="tower"] main{--ink:#f0f4f8;--muted:#a9b8c8;--line:#a9c4e626;--edge:#a9c4e62b;--ice:#f2cd93;--btn:#f2d3a0;--btn-ink:#2a1e0c;--disc:#5d4526;--tile:linear-gradient(145deg,#8fb0d612,#0e192600 65%),#101b2ab8;background:linear-gradient(125deg,#0f1926f2,#0a111bf7 63%,#0d1622f4)}
+[data-tone="tower"] .instrument .dial.dial{background:radial-gradient(ellipse 60% 42% at 50% 40%,#060c14e0,#060c1466 62%,transparent),url(tower.webp) 68% 45%/auto 118%,#0b121b;border-color:#a9c4e633}
+[data-tone="steel"]{--late:#e27e68}
+[data-tone="steel"] body::before{background:linear-gradient(#0d0d0dbb,#0d0d0ddd),url(steel.webp) center/cover;filter:none}
+[data-tone="steel"] main{--ink:#f3f0ea;--muted:#b5aea3;--line:#e0cfae24;--edge:#e0cfae29;--ice:#d8b06a;--btn:#d9b674;--btn-ink:#231a0a;--disc:#4d3a18;--tile:linear-gradient(145deg,#e6d3ae0d,#00000000 65%),#1b1a18b8;background:linear-gradient(125deg,#1c1b1af4,#121211f8 63%,#191816f5)}
+[data-tone="steel"] .instrument .dial.dial{background:radial-gradient(ellipse 58% 40% at 50% 40%,#0a0a09d9,#0a0a0955 65%,transparent),url(steel.webp) 66% 40%/auto 118%,#141413;border-color:#e0cfae30}
+[data-tone="sumi"]{--late:#e5796a}
+[data-tone="sumi"] body::before{background:linear-gradient(#e9e8e3e6,#dcdbd5e6),url(sumi.webp) center/cover;filter:none}
+[data-tone="sumi"] main{--ink:#f5f5f2;--muted:#a7a7a3;--line:#ffffff1f;--edge:#ffffff21;--ice:#f5f5f0;--btn:#f3f3ee;--btn-ink:#121212;--disc:#777;--tile:#151515cc;background:#0c0c0cf7;border-color:#0000}
+[data-tone="sumi"] .instrument .dial.dial{background:radial-gradient(ellipse 56% 40% at 50% 40%,#070707e0,#0707074d 66%,transparent),url(sumi.webp) 40% 50%/auto 112%,#0b0b0b;border-color:#ffffff26}
+[data-tone="cedar"]{--late:#a8432f}
+[data-tone="cedar"] body::before{background:linear-gradient(#5e5a5222,#5e5a5244),url(cedar.webp) center/cover;filter:none}
+[data-tone="cedar"] main{--ink:#26241f;--muted:#5e5a51;--line:#3a352b2b;--edge:#4a443733;--ice:#8a6a45;--btn:#2b2925;--btn-ink:#f5f1e8;--disc:#3c2c19;--tile:linear-gradient(140deg,#fffefad9,#f3f0e8cc);background:linear-gradient(125deg,#efece4f2,#e4e0d6ee)}
+[data-tone="cedar"] #allocation#allocation{--ice:#9c7a52}
+[data-tone="cedar"] .instrument .dial.dial{color:#26241f;background:radial-gradient(ellipse 60% 42% at 50% 40%,#1d1b17c9,#1d1b1780 62%,#1d1b1733),url(cedar.webp) 30% 40%/auto 120%,#777}
+[data-theme="glass"][data-tone="cedar"] main>:not(.desk) :is(.smallbtn,.pill),[data-theme="glass"][data-tone="cedar"] .tile .smallbtn{color:#2b2925;background:#fffdf6b8;border-color:#8e877666}
+[data-tone="cedar"] .dial-head.dial-head h2{color:#f7f3ea}
+[data-tone="cedar"] #teamBar#teamBar button[aria-pressed="true"]:after{background:#8a6a45}
+[data-tone="cedar"] .desk .dial :is(.recap,.music-card){background:#24211cc7}
+[data-tone="steel"] .desk .dial :is(.recap,.music-card){background:#141311c4;border-color:#e0cfae26}
+[data-tone="sumi"] .desk .dial :is(.recap,.music-card){background:#0b0b0bc9}
+[data-tone="tower"] .desk .dial :is(.recap,.music-card){background:#0a121ecc}
+[data-tone="sumi"] #allocation{--pie:.7}
+.swatches button:before{content:"";display:inline-block;width:14px;height:14px;margin-right:7px;border-radius:50%;border:1px solid #ffffff59;vertical-align:-.14em;background:var(--chip)}
+[data-skin="concrete"]{--chip:linear-gradient(135deg,#23292d 50%,#b8ebfa 50%)}[data-skin="glass"]{--chip:linear-gradient(135deg,#f4f6f6 50%,#9ec7d3 50%)}[data-skin="smoke"]{--chip:linear-gradient(135deg,#2a343c 50%,#b8ebfa 50%)}
+[data-skin="tower"]{--chip:linear-gradient(135deg,#13233a 50%,#f2cd93 50%)}[data-skin="steel"]{--chip:linear-gradient(135deg,#22201d 50%,#d8b06a 50%)}[data-skin="sumi"]{--chip:linear-gradient(135deg,#0c0c0c 50%,#f5f5f0 50%)}[data-skin="cedar"]{--chip:linear-gradient(135deg,#efece4 50%,#8a6a45 50%)}
+[data-tone]:not([data-tone=""])[data-privacy="on"] .instrument .dial.dial{background-size:auto,cover}

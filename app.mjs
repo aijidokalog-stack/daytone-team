@@ -151,7 +151,7 @@ function renderTeamPanels(now){
   // 見本の「今日の時間配分」と同じ円グラフ。色は灰色の濃淡だけにし、見ている人だけ水色にする。
   const loads=T.team.members.map(m=>{const list=openTasks(T.team.tasks.filter(t=>t.list===m.id));return {m,n:list.length,late:list.filter(t=>lateDays(t,now)).length}});
   const total=loads.reduce((sum,x)=>sum+x.n,0),overdue=loads.reduce((sum,x)=>sum+x.late,0),others=loads.filter(x=>x.m.id!==viewing);
-  const color=x=>x.m.id===viewing?"var(--ice)":"hsl(150 4% "+Math.round(90-others.indexOf(x)*58/Math.max(1,others.length-1))+"%)";
+  const color=x=>x.m.id===viewing?"var(--ice)":"hsl(150 4% calc(var(--pie,1)*"+Math.round(90-others.indexOf(x)*58/Math.max(1,others.length-1))+"%))";
   let at=0;const gap=loads.filter(x=>x.n).length>1?.5:0;
   const parts=loads.filter(x=>x.n).map(x=>{const from=at,to=at+=x.n/total*100;return color(x)+" "+from+"% "+(to-gap)+"%,transparent "+(to-gap)+"% "+to+"%"});
   $("allocationNote").innerHTML=(overdue?'<span class="late">超過'+overdue+"件</span>":"未完了");

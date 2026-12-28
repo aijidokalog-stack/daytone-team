@@ -14,7 +14,7 @@ function setView(key,value) {
   localStorage.setItem("team-desk-view-"+key,value);
 }
 function updateAppearance() {
-  const theme = root.dataset.theme || "concrete";
+  const theme = root.dataset.tone || root.dataset.theme || "concrete";
   document.querySelectorAll("[data-skin]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.skin === theme)));
   $("clockSize").value = root.dataset.clockSize || "standard";
   $("showGraph").checked = root.dataset.hideGraph !== "yes";
@@ -30,7 +30,9 @@ $("privacy").onclick = () => {
 $("appearance").onclick = () => { updateAppearance(); $("viewDialog").showModal(); };
 $("closeView").onclick = () => $("viewDialog").close();
 document.querySelectorAll("[data-skin]").forEach(button => button.onclick = () => {
-  setView("theme",button.dataset.skin); updateAppearance();
+  // 追加の外観は、暗い・明るいの土台（theme）に素材（tone）を重ねる。
+  const base = {tower:"concrete",steel:"concrete",sumi:"concrete",cedar:"glass"}[button.dataset.skin];
+  setView("theme",base || button.dataset.skin); setView("tone",base ? button.dataset.skin : ""); updateAppearance();
 });
 $("clockSize").onchange = e => setView("clockSize",e.target.value);
 $("showGraph").onchange = e => setView("hideGraph",e.target.checked ? "" : "yes");
